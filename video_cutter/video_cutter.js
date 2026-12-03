@@ -682,8 +682,8 @@ function cutToFile(format) {
     if (outputSize !== null && (outputSize.width <= mp.width.get() && outputSize.height <= mp.height.get()) && !(outputSize.width <= 0 && outputSize.height <= 0)) {
         vfArgs.push("scale=" + [outputSize.width, outputSize.height, "flags=lanczos"].join(":"))
     }
-    // MKV: 无损复制所有轨道
-    if (format === 'mkv') { ffArgs = ffArgs.concat(['-map', '0:v?', '-map', '0:a?', '-map', '0:s?', '-c', 'copy', outPath]); }
+    // MKV: 无损复制所有轨道 使用大写 V 略过封面图防止输出视频时长错误
+    if (format === 'mkv') { ffArgs = ffArgs.concat(['-map', '0:V?', '-map', '0:a?', '-map', '0:s?', '-c', 'copy', '-avoid_negative_ts', 'make_zero', outPath]); }
     // GIF: 生成高质量调色板并重编码
     else if (format === 'gif') { ffArgs = ffArgs.concat(['-vf', vfArgs.concat(["split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=sierra2_4a"]).join(','), outPath]); }
     // AVIF: 使用 libaom-av1 编码 (去除音频) -cpu-used 6 还挺快的
